@@ -1,18 +1,18 @@
-# Qualità dei dati — 2026-12-15
+# Qualità dei dati — 2026-12-17
 
-Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo precedente (2026-12-14).
+Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo precedente (2026-12-15).
 
 ## Semaforo
 
 🔴 **Da guardare:**
 
-- Il job **data-expansion-audit** non è andato a buon fine (ultimo tentativo 2026-12-15T06:19+00:00).
-- Il job **event-leads-daily** non è andato a buon fine (ultimo tentativo 2026-12-15T06:23+00:00).
-- Il job **happings-weekly-fields** non è andato a buon fine (ultimo tentativo 2026-12-15T04:54+00:00).
-- Il job **market-autopilot** non è andato a buon fine (ultimo tentativo 2026-12-15T05:45+00:00).
-- Il job **official-source-output-qa** non è andato a buon fine (ultimo tentativo 2026-12-15T06:53+00:00).
-- Il job **publisher-quality-daily** non è andato a buon fine (ultimo tentativo 2026-12-15T06:44+00:00).
-- Il job **regional-field-reconciliation** non è andato a buon fine (ultimo tentativo 2026-12-15T06:28+00:00).
+- Il job **data-expansion-audit** non è andato a buon fine (ultimo tentativo 2026-12-17T03:47+00:00).
+- Il job **event-leads-daily** non è andato a buon fine (ultimo tentativo 2026-12-17T03:50+00:00).
+- Il job **happings-weekly-fields** non è andato a buon fine (ultimo tentativo 2026-12-17T03:41+00:00).
+- Il job **market-autopilot** non è andato a buon fine (ultimo tentativo 2026-12-17T03:44+00:00).
+- Il job **official-source-output-qa** non è andato a buon fine (ultimo tentativo 2026-12-17T03:57+00:00).
+- Il job **publisher-quality-daily** non è andato a buon fine (ultimo tentativo 2026-12-17T03:55+00:00).
+- Il job **regional-field-reconciliation** non è andato a buon fine (ultimo tentativo 2026-12-17T03:53+00:00).
 - La fonte **happings.com** non viene riletta dal 2026-11-21.
 - La fonte **eventiesagre.it** non viene riletta dal 2026-11-21.
 - La fonte **Regione Lombardia – MERCap (CC0 1.0 dichiarata)** non viene riletta dal 2026-11-21.
@@ -24,14 +24,14 @@ Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo
 
 | Job automatico | Esito | Quando |
 |---|---|---|
-| data-expansion-audit | ❌ | 2026-12-15T06:19+00:00 |
-| event-leads-daily | ❌ | 2026-12-15T06:23+00:00 |
-| happings-weekly-fields | ❌ | 2026-12-15T04:54+00:00 |
-| istat-reference-check | ✅ | 2026-12-09T03:44+00:00 |
-| market-autopilot | ❌ | 2026-12-15T05:45+00:00 |
-| official-source-output-qa | ❌ | 2026-12-15T06:53+00:00 |
-| publisher-quality-daily | ❌ | 2026-12-15T06:44+00:00 |
-| regional-field-reconciliation | ❌ | 2026-12-15T06:28+00:00 |
+| data-expansion-audit | ❌ | 2026-12-17T03:47+00:00 |
+| event-leads-daily | ❌ | 2026-12-17T03:50+00:00 |
+| happings-weekly-fields | ❌ | 2026-12-17T03:41+00:00 |
+| istat-reference-check | ✅ | 2026-12-17T03:45+00:00 |
+| market-autopilot | ❌ | 2026-12-17T03:44+00:00 |
+| official-source-output-qa | ❌ | 2026-12-17T03:57+00:00 |
+| publisher-quality-daily | ❌ | 2026-12-17T03:55+00:00 |
+| regional-field-reconciliation | ❌ | 2026-12-17T03:53+00:00 |
 
 ## Cosa vede chi usa l'app
 
@@ -52,11 +52,11 @@ Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo
 
 | Fonte | Mercati | Orari esatti | Via precisa | Date 30 gg | Riletti 30 gg | Ultima lettura |
 |---|---:|---:|---:|---:|---:|---|
-| happings.com | 6,082 | 13.1% | 57.3% | 99.3% | 93.0% | 2026-11-21 |
-| eventiesagre.it | 1,026 | 23.4% | 77.6% | 57.1% | 15.4% | 2026-11-21 |
+| happings.com | 6,082 | 13.1% | 57.3% | 99.3% | 14.8% | 2026-11-21 |
+| eventiesagre.it | 1,026 | 23.4% | 77.6% | 57.1% | 7.0% | 2026-11-21 |
 | Regione Lombardia – MERCap (CC0 1.0 dichiarata) | 830 | 67.8% | 99.6% | 63.4% | 99.2% | 2026-11-21 |
-| vintagery.it | 432 | 51.6% | 80.1% | 10.0% | 13.2% | 2026-11-19 |
-| cosedicasa.com | 389 | 66.6% | 92.3% | 37.8% | 87.4% | 2026-11-21 |
+| vintagery.it | 432 | 51.6% | 80.1% | 10.0% | 7.6% | 2026-11-19 |
+| cosedicasa.com | 389 | 66.6% | 92.3% | 38.0% | 82.3% | 2026-11-21 |
 | Regione del Veneto – Calendario regionale dei mercati — dati ufficiali; apertura non confermata | 94 | 92.6% | 100.0% | 100.0% | 100.0% | 2026-11-21 |
 | Comune di Milano - Open Data (CC BY 4.0) | 85 | 100.0% | 88.2% | 90.6% | 100.0% | 2026-11-21 |
 | dati.comune.roma.it | 68 | 100.0% | 100.0% | 0.0% | 100.0% | 2026-11-21 |
