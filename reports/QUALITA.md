@@ -1,18 +1,18 @@
-# Qualità dei dati — 2026-12-29
+# Qualità dei dati — 2026-12-30
 
-Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo precedente (2026-12-28).
+Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo precedente (2026-12-29).
 
 ## Semaforo
 
 🔴 **Da guardare:**
 
-- Il job **data-expansion-audit** non è andato a buon fine (ultimo tentativo 2026-12-29T03:47+00:00).
-- Il job **event-leads-daily** non è andato a buon fine (ultimo tentativo 2026-12-29T03:49+00:00).
-- Il job **happings-weekly-fields** non è andato a buon fine (ultimo tentativo 2026-12-29T03:41+00:00).
-- Il job **market-autopilot** non è andato a buon fine (ultimo tentativo 2026-12-29T03:44+00:00).
-- Il job **official-source-output-qa** non è andato a buon fine (ultimo tentativo 2026-12-29T03:59+00:00).
-- Il job **publisher-quality-daily** non è andato a buon fine (ultimo tentativo 2026-12-29T03:54+00:00).
-- Il job **regional-field-reconciliation** non è andato a buon fine (ultimo tentativo 2026-12-29T03:52+00:00).
+- Il job **data-expansion-audit** non è andato a buon fine (ultimo tentativo 2026-12-30T03:50+00:00).
+- Il job **event-leads-daily** non è andato a buon fine (ultimo tentativo 2026-12-30T03:55+00:00).
+- Il job **happings-weekly-fields** non è andato a buon fine (ultimo tentativo 2026-12-30T03:42+00:00).
+- Il job **market-autopilot** non è andato a buon fine (ultimo tentativo 2026-12-30T03:45+00:00).
+- Il job **official-source-output-qa** non è andato a buon fine (ultimo tentativo 2026-12-30T04:04+00:00).
+- Il job **publisher-quality-daily** non è andato a buon fine (ultimo tentativo 2026-12-30T04:01+00:00).
+- Il job **regional-field-reconciliation** non è andato a buon fine (ultimo tentativo 2026-12-30T03:58+00:00).
 - La fonte **happings.com** non viene riletta dal 2026-11-21.
 - La fonte **eventiesagre.it** non viene riletta dal 2026-11-21.
 - La fonte **Regione Lombardia – MERCap (CC0 1.0 dichiarata)** non viene riletta dal 2026-11-21.
@@ -24,14 +24,14 @@ Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo
 
 | Job automatico | Esito | Quando |
 |---|---|---|
-| data-expansion-audit | ❌ | 2026-12-29T03:47+00:00 |
-| event-leads-daily | ❌ | 2026-12-29T03:49+00:00 |
-| happings-weekly-fields | ❌ | 2026-12-29T03:41+00:00 |
-| istat-reference-check | ✅ | 2026-12-23T05:41+00:00 |
-| market-autopilot | ❌ | 2026-12-29T03:44+00:00 |
-| official-source-output-qa | ❌ | 2026-12-29T03:59+00:00 |
-| publisher-quality-daily | ❌ | 2026-12-29T03:54+00:00 |
-| regional-field-reconciliation | ❌ | 2026-12-29T03:52+00:00 |
+| data-expansion-audit | ❌ | 2026-12-30T03:50+00:00 |
+| event-leads-daily | ❌ | 2026-12-30T03:55+00:00 |
+| happings-weekly-fields | ❌ | 2026-12-30T03:42+00:00 |
+| istat-reference-check | ✅ | 2026-12-30T03:46+00:00 |
+| market-autopilot | ❌ | 2026-12-30T03:45+00:00 |
+| official-source-output-qa | ❌ | 2026-12-30T04:04+00:00 |
+| publisher-quality-daily | ❌ | 2026-12-30T04:01+00:00 |
+| regional-field-reconciliation | ❌ | 2026-12-30T03:58+00:00 |
 
 ## Cosa vede chi usa l'app
 
