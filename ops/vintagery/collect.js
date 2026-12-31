@@ -56,6 +56,7 @@ window.__vgCollect = async () => {
     await wait(1500)
   }
   const unique = [...new Set(listed)]
+  window.__vgListing = unique
   if (!unique.length) { state.running = false; state.last = 'stopped: empty sitemap (blocked?)'; return }
   const todo = plan ? [...new Set(plan.fetch)] : unique
   state.total = todo.length
@@ -117,6 +118,7 @@ window.__vgCollect = async () => {
   const payload = plan
     ? JSON.stringify({ schema: 2, mode: 'daily', listing_day: plan.day, listing: unique, cards: load() })
     : localStorage.getItem(KEY)
+  window.__vgPayload = payload
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' }))
   link.download = plan ? 'vintagery_cards_' + plan.day + '.json' : 'vintagery_cards.json'

@@ -21,7 +21,7 @@ if (-not (Test-Path (Join-Path $code '.git'))) {
 git -C $code fetch -q origin $dev
 if ($LASTEXITCODE -eq 0) { git -C $code reset -q --hard FETCH_HEAD }
 $env:PYTHONUTF8 = '1'
-cmd /c "python `"$code\ops\runner.py`" daily >> `"$log`" 2>&1"
+cmd /c "python `"$code\ops\runner.py`" daily < NUL >> `"$log`" 2>&1"
 exit $LASTEXITCODE
 '@ | Set-Content -Encoding utf8 (Join-Path $home_ 'run-daily.ps1')
 

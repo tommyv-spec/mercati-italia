@@ -56,6 +56,10 @@ GIT_BASH = Path(r"C:\Program Files\Git\bin\bash.exe")
 BASH = os.environ.get("MERCATI_BASH") or (str(GIT_BASH) if GIT_BASH.exists() else shutil.which("bash"))
 KEEP_RUNS = 10  # one night is ~7 workflows: a failed run's files survive until the next night
 EXPR = re.compile(r"\$\{\{\s*(.*?)\s*\}\}", re.S)
+BACKEND_TESTS_RE = re.compile(
+    r"^([ \t]*)python\s+-m\s+unittest\s+discover\s+-s\s+backend/tests(?:\s+-v)?[ \t]*$",
+    re.M,
+)
 
 
 class Ctx(dict):
@@ -82,7 +86,32 @@ def condition(raw, ctx, default):
 
 def git(*args, cwd=None):
     subprocess.run(["git", *map(str, args)], cwd=cwd, check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
+
+def backend_tests_fingerprint(job_dir):
+    """Content fingerprint of tracked trees backend/tests reads (None if dirty).
+
+    Used during `daily` to avoid running the identical 1,863-test suite 6-7x per night
+    while still running it whenever backend/ or public/data/ changes or has uncommitted
+    edits (e.g. happings-weekly-fields post-install checks).
+    """
+    if not (job_dir / ".git").exists():
+        return None
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=no", "--", "backend", "public/data"],
+        cwd=job_dir, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+    )
+    if dirty.returncode != 0 or dirty.stdout.strip():
+        return None
+    rev = subprocess.run(
+        ["git", "rev-parse", "HEAD:backend", "HEAD:public/data"],
+        cwd=job_dir, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+    )
+    if rev.returncode != 0:
+        return None
+    parts = [line.strip() for line in rev.stdout.splitlines() if line.strip()]
+    return ":".join(parts) if len(parts) == 2 else None
 
 
 def rmtree(path):
@@ -99,14 +128,15 @@ def kill_leftovers(job_dir):
         subprocess.run(["powershell", "-NoProfile", "-Command",
                         f"Get-CimInstance Win32_Process | Where-Object {{ $_.CommandLine -like '*{pattern}*' }}"
                         " | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     else:
-        subprocess.run(["pkill", "-f", str(job_dir)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["pkill", "-f", str(job_dir)], stdin=subprocess.DEVNULL,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def bash_tmp():
     out = subprocess.run([BASH, "-c", "cygpath -m /tmp 2>/dev/null || echo /tmp"],
-                         capture_output=True, text=True).stdout.strip()
+                         stdin=subprocess.DEVNULL, capture_output=True, text=True).stdout.strip()
     return Path(out or "/tmp")
 
 
@@ -179,7 +209,7 @@ def download(run, job_dir, spec, ctx):
     copy_into(source, job_dir / expand(spec.get("path") or ".", ctx))
 
 
-def run_job(run, wf, job_name, job, needs_results, mirror, env_base):
+def run_job(run, wf, job_name, job, needs_results, mirror, env_base, verified_tests=None):
     job_dir = run.dir / job_name
     tmp = run.dir / (job_name + "-tmp")
     tmp.mkdir(parents=True, exist_ok=True)
@@ -219,8 +249,20 @@ def run_job(run, wf, job_name, job, needs_results, mirror, env_base):
             elif uses:
                 raise RuntimeError("Unsupported action " + uses)
             else:
+                script_text = expand(step["run"], ctx)
+                test_fp = None
+                reused_tests = False
+                if verified_tests is not None and BACKEND_TESTS_RE.search(script_text):
+                    test_fp = backend_tests_fingerprint(job_dir)
+                    if test_fp and test_fp in verified_tests:
+                        script_text = BACKEND_TESTS_RE.sub(
+                            rf'\1echo "[runner] reusing verified backend/tests ({test_fp[:12]})"',
+                            script_text,
+                        )
+                        reused_tests = True
+                        run.say(f"    (reusing verified backend/tests for {test_fp[:12]})")
                 script = tmp / f"step-{index + 1}.sh"
-                script.write_text(expand(step["run"], ctx), encoding="utf-8", newline="\n")
+                script.write_text(script_text, encoding="utf-8", newline="\n")
                 # GitHub runners live in UTC and the pipeline compares
                 # date.today() with UTC timestamps: give every job that clock.
                 env = {**os.environ, **env_base, "CI": "true", "PYTHONUTF8": "1", "TZ": "UTC0",
@@ -232,9 +274,13 @@ def run_job(run, wf, job_name, job, needs_results, mirror, env_base):
                 remaining = timeout - (time.monotonic() - started)
                 result = subprocess.run([BASH, "--noprofile", "--norc", "-eo", "pipefail", str(script)],
                                         cwd=job_dir if job_dir.exists() else run.dir, env=env,
-                                        stdout=run.log, stderr=subprocess.STDOUT, timeout=max(remaining, 1))
+                                        stdin=subprocess.DEVNULL, stdout=run.log, stderr=subprocess.STDOUT,
+                                        timeout=max(remaining, 1))
                 if result.returncode:
                     raise RuntimeError(f"exit code {result.returncode}")
+                if (not reused_tests and verified_tests is not None and test_fp
+                        and backend_tests_fingerprint(job_dir) == test_fp):
+                    verified_tests.add(test_fp)
         except Exception as error:  # one failed step fails the job unless allowed
             run.say(f"    FAILED: {error}")
             if not step.get("continue-on-error"):
@@ -251,7 +297,7 @@ def seconds_until_safe_start(now):
     return (now.replace(hour=0, minute=5, second=0, microsecond=0) + timedelta(days=1) - now).total_seconds()
 
 
-def run_workflow(name, event="schedule", rehearsal=None):
+def run_workflow(name, event="schedule", rehearsal=None, verified_tests=None):
     wait = seconds_until_safe_start(datetime.now(timezone.utc))
     if wait:
         print(f"waiting {round(wait / 60)} min: no job starts in the last hour before UTC midnight", flush=True)
@@ -286,7 +332,8 @@ def run_workflow(name, event="schedule", rehearsal=None):
             run.say(f"job {job_name}: skipped (rehearsal: it writes to the repository)")
             continue
         run.say(f"job {job_name}")
-        results[job_name] = Ctx(result=run_job(run, wf, job_name, job, results, mirror, env_base))
+        results[job_name] = Ctx(result=run_job(run, wf, job_name, job, results, mirror, env_base,
+                                               verified_tests=verified_tests))
         run.say(f"job {job_name}: {results[job_name].result}")
     ok = all(r.result in ("success", "skipped") for r in results.values()) and any(
         r.result == "success" for r in results.values())
@@ -318,7 +365,7 @@ def notify(name, ok, run, intro=None):
     try:
         found = json.loads(subprocess.run(
             ["gh", "issue", "list", "-R", REPO, "--state", "open", "--search", f'"{title}" in:title',
-             "--json", "number,title"], capture_output=True, text=True, check=True).stdout)
+             "--json", "number,title"], stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True).stdout)
         issue = next((i["number"] for i in found if i["title"] == title), None)
         tail = "".join(open(run.log_path, encoding="utf-8", errors="replace").readlines()[-40:])
         intro = intro or (f"Esecuzione `{run.id}` sul computer dell'automazione non riuscita. "
@@ -326,13 +373,13 @@ def notify(name, ok, run, intro=None):
         body = f"{intro}\n\nUltime righe del log (`{run.log_path}`):\n\n```\n{tail[-6000:]}\n```"
         if ok and issue:
             subprocess.run(["gh", "issue", "close", str(issue), "-R", REPO, "-c", f"Ripristinato: `{run.id}`"],
-                           check=True, capture_output=True)
+                           check=True, stdin=subprocess.DEVNULL, capture_output=True)
         elif not ok and issue:
             subprocess.run(["gh", "issue", "comment", str(issue), "-R", REPO, "-b", body], check=True,
-                           capture_output=True)
+                           stdin=subprocess.DEVNULL, capture_output=True)
         elif not ok:
             subprocess.run(["gh", "issue", "create", "-R", REPO, "-t", title, "-b", body], check=True,
-                           capture_output=True)
+                           stdin=subprocess.DEVNULL, capture_output=True)
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
         print("notification unavailable:", error, file=sys.stderr)
 
@@ -376,7 +423,8 @@ def scorecard():
     state = HOME / "state.json"
     env = {**os.environ, "PYTHONUTF8": "1"}
     out = subprocess.run([sys.executable, "backend/quality_scorecard.py", "--jobs", str(state)],
-                         cwd=work, env=env, check=True, stdout=subprocess.PIPE, text=True).stdout
+                         cwd=work, env=env, check=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.PIPE, text=True).stdout
     # Its red flags (a source no longer re-read, a figure that dropped, a failed job) open the
     # same issue alarm as a failed job, and close it when the report is clean again.
     flags = json.loads(out.strip().splitlines()[-1])["red_flags"]
@@ -384,7 +432,7 @@ def scorecard():
            SimpleNamespace(id=f"qualita-{date.today()}", log_path=work / "reports/QUALITA.md"),
            intro="Il controllo qualità dei dati segnala problemi (sezione «Semaforo»).")
     git("add", "reports/QUALITA.md", "reports/quality-history.json", cwd=work)
-    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=work).returncode:
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=work, stdin=subprocess.DEVNULL).returncode:
         git("-c", "user.name=mercati-runner", "-c", "user.email=runner@mercati.local",
             "commit", "-q", "-m", "report: weekly data quality scorecard (DEV only)", cwd=work)
         git("push", "-q", "origin", f"HEAD:{DEV}", cwd=work)
@@ -445,8 +493,8 @@ def dev_app(force=False):
 def firebase(command, work, log=None, timeout=1800):
     """One firebase CLI command (the machine's logged-in CLI) in a checkout; stdout returned."""
     result = subprocess.run([BASH, "--noprofile", "--norc", "-c", f"firebase {command} --non-interactive"],
-                            cwd=work, stdout=subprocess.PIPE, stderr=log or subprocess.DEVNULL,
-                            text=True, timeout=timeout)
+                            cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=log or subprocess.DEVNULL, text=True, timeout=timeout)
     if log:
         log.write(result.stdout)
     if result.returncode:
@@ -463,7 +511,7 @@ def build_and_deploy(work, channel, log):
     fresh = stamp.is_file() and stamp.read_text() == hashlib.sha256(lockfile).hexdigest()
     script = "set -euo pipefail\n" + ("" if fresh else "npm ci --no-audit --no-fund\n") + "npx vite build\n"
     result = subprocess.run([BASH, "--noprofile", "--norc", "-c", script], cwd=work,
-                            stdout=log, stderr=subprocess.STDOUT, timeout=1800)
+                            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=1800)
     if result.returncode:
         raise RuntimeError(f"build exit code {result.returncode}")
     stamp.write_text(hashlib.sha256(lockfile).hexdigest())
@@ -522,8 +570,8 @@ def live_app():
                 rmtree(work)
                 git("clone", "-q", "-c", "core.autocrlf=false", mirror, work)
             git("fetch", "-q", "--tags", "--force", "origin", cwd=work)
-            out = lambda *a, cwd=work: subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True,
-                                                      check=True).stdout.split()
+            out = lambda *a, cwd=work: subprocess.run(["git", *a], cwd=cwd, stdin=subprocess.DEVNULL,
+                                                      capture_output=True, text=True, check=True).stdout.split()
             tag = out("tag", "-l", "release-*", "--sort=-creatordate")[0]
             data = out("rev-parse", f"origin/{DEV}")[0]  # tonight's catalog, as the night saved it
             git("checkout", "-q", "--force", "--detach", tag, cwd=work)
@@ -574,7 +622,7 @@ def smoke(url, log):
     install = "" if (tool / "node_modules" / "playwright").is_dir() else (
         "npm install --no-audit --no-fund playwright@1.55.0\nnpx playwright install chromium\n")
     result = subprocess.run([BASH, "--noprofile", "--norc", "-c", f"set -euo pipefail\n{install}node live-smoke.mjs {url}\n"],
-                            cwd=tool, stdout=log, stderr=subprocess.STDOUT, timeout=900)
+                            cwd=tool, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=900)
     if result.returncode:
         raise RuntimeError(f"browser check failed on {url} (exit code {result.returncode})")
 
@@ -631,9 +679,10 @@ def rehearse(code=None, replay=None, live=False):
     if code:
         git("fetch", "-q", Path(code).resolve(), "HEAD", cwd=tree)
         tested = subprocess.run(["git", "rev-list", "--reverse", "--no-merges", f"origin/{DEV}..FETCH_HEAD"],
-                                cwd=tree, check=True, capture_output=True, text=True).stdout.split()
+                                cwd=tree, check=True, stdin=subprocess.DEVNULL, capture_output=True, text=True).stdout.split()
         picked = subprocess.run(["git", "-c", "user.name=mercati-runner", "-c", "user.email=runner@mercati.local",
-                                 "cherry-pick", *tested], cwd=tree, capture_output=True, text=True) if tested else None
+                                 "cherry-pick", *tested], cwd=tree, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True) if tested else None
         if picked and picked.returncode:
             raise SystemExit("the tested commits do not apply to that night's code:\n" + picked.stderr[-2000:])
     git("push", "-q", "-f", "origin", f"HEAD:refs/heads/{DEV}", cwd=tree)
@@ -645,7 +694,7 @@ def rehearse(code=None, replay=None, live=False):
         mine = run.artifacts / f"mercati-checkpoints-{run.id}"
         summary = subprocess.run([sys.executable, "-c", CATALOG_DIFF, saved / CATALOG, mine / CATALOG,
                                   run.dir / "catalog-diff.json"], cwd=tree, env=env, check=True,
-                                 capture_output=True, text=True).stdout.strip()
+                                 stdin=subprocess.DEVNULL, capture_output=True, text=True).stdout.strip()
         run.say(f"catalog vs that night ({run.dir / 'catalog-diff.json'}): {summary}")
         # The publish job copies the catalog into DEV, then runs this admission with --publish-dev.
         rmtree(tree / "public/data/v1")
@@ -656,7 +705,8 @@ def rehearse(code=None, replay=None, live=False):
         admitted = subprocess.run([sys.executable, "-X", "utf8", "backend/happings_weekly_dev_admission.py",
                                    "--repo", ".", "--from-autopilot-output", mine, "--out", run.dir / "admission",
                                    "--max-pages", "16", "--max-new", "32"],
-                                  cwd=tree, env=env, stdout=run.log, stderr=subprocess.STDOUT)
+                                  cwd=tree, env=env, stdin=subprocess.DEVNULL,
+                                  stdout=run.log, stderr=subprocess.STDOUT)
         report = run.dir / "admission" / "happings-weekly-admission.json"
         status = json.loads(report.read_text("utf-8"))["status"] if report.is_file() else "no report"
         ok = admitted.returncode == 0 and status in (
@@ -712,7 +762,9 @@ def main():
             sys.exit(0 if dev_app(force=args.force) else 1)
         if args.cmd == "live":
             sys.exit(0 if live_app() else 1)
-        failures = [n for n in names if due(n, state, date.today())[0] and not run_workflow(n)[0]]
+        verified_tests = set()
+        failures = [n for n in names if due(n, state, date.today())[0]
+                    and not run_workflow(n, verified_tests=verified_tests)[0]]
         clean = scorecard()
         # The public site (PROD) takes tonight's catalog after a night that went well; otherwise
         # it keeps its catalog and the failing job's own alarm says why.

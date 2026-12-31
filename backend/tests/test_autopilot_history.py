@@ -156,7 +156,7 @@ class AutopilotHistoryTests(unittest.TestCase):
                 args.extend([flag,str(path)])
             # No new flag is needed by the trusted MAIN workflow: it has
             # already copied the approved candidate to public/data/v1.
-            result=subprocess.run(args,cwd=root,text=True,capture_output=True,check=True)
+            result=subprocess.run(args,cwd=root,stdin=subprocess.DEVNULL,text=True,capture_output=True,check=True)
             self.assertTrue(json.loads(result.stdout)["quality_approved"])
 
     def test_managed_source_updates_persist_only_with_exact_final_catalog_proof(self):

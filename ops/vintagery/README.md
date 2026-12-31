@@ -1,8 +1,9 @@
 # Vintagery — reading it every day
 
-Vintagery (vintagery.it) is the owner's own market directory. Its site answers scripts with
-a Vercel Security Checkpoint (HTTP 429), so the nightly runner cannot read it and must never
-try to get past that. Vintagery is read in the owner's Chrome, through Claude in Chrome.
+Vintagery (vintagery.it) is the owner's own market directory. Its site answers bare HTTP
+scripts with a Vercel Security Checkpoint (HTTP 429), so the nightly runner cannot read it
+and must never try to get past that. Vintagery is read deterministically in Chrome via
+Playwright/CDP (`ops/vintagery/collect_browser.py`, $0 LLM tokens).
 
 ## Daily, unattended (once installed)
 
@@ -13,14 +14,17 @@ while the owner is logged in. It runs `refresh-daily.ps1`:
 2. writes today's plan, 120 cards: those the previous day's sitemap listing named that we
    don't hold yet, then passed next dates, then the oldest reads, so every card is re-read
    about weekly (the sitemap itself is read every day, for new and removed cards);
-3. `claude -p --chrome` (prompt on stdin, the plan + `collect.js` inside it) opens
-   vintagery.it in a new tab, runs the script, waits;
-4. the downloaded `vintagery_cards_<day>.json` is merged into
-   `backend/data/vintagery-snapshot.json` and moved to `...\vintagery\archive\`;
+3. `ops/vintagery/collect_browser.py` opens `https://vintagery.it/` in Chrome (attaching to
+   `VINTAGERY_CDP_URL` if configured/reachable, otherwise launching a dedicated persistent
+   Chrome profile in `%LOCALAPPDATA%\mercati-italia\vintagery\chrome-profile` so
+   `localStorage` progress survives retries), runs `plan.js` + `collect.js`, and writes
+   `vintagery_cards_<day>.json` directly (with `localStorage` retry fallback);
+4. `vintagery_cards_<day>.json` is merged into `backend/data/vintagery-snapshot.json` and
+   moved to `...\vintagery\archive\`;
 5. if the snapshot changed: waits for the nightly runner to be idle, commits only the
    snapshot to DEV and pushes via SSH.
 
-Chrome or the extension not connected, Vercel blocking, no download: the log
+Vercel blocking or collector error: the log
 (`%LOCALAPPDATA%\mercati-italia\vintagery\logs\<day>.log`) says why and the task exits 1. The
 nightly keeps using the older snapshot; a card stops counting 45 days after its last read.
 
