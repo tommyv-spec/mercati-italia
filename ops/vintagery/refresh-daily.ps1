@@ -113,8 +113,8 @@ try {
         & taskkill /T /F /PID $Proc.Id 2>&1 | Out-Null
         throw "Playwright collector timed out after $ReadMinutes minutes"
     }
-    $OutText = if (Test-Path $CollectorOut) { (Get-Content $CollectorOut -Raw -Encoding utf8).Trim() } else { '' }
-    $ErrText = if (Test-Path $CollectorErr) { (Get-Content $CollectorErr -Raw -Encoding utf8).Trim() } else { '' }
+    $OutText = if (Test-Path $CollectorOut) { "$(Get-Content $CollectorOut -Raw -Encoding utf8)".Trim() } else { '' }
+    $ErrText = if (Test-Path $CollectorErr) { "$(Get-Content $CollectorErr -Raw -Encoding utf8)".Trim() } else { '' }
     if ($OutText) { Write-Log ("collector:`n" + $OutText) }
     if ($ErrText) { Write-Log ("collector stderr:`n" + $ErrText) }
     if ($Proc.ExitCode -ne 0) {
