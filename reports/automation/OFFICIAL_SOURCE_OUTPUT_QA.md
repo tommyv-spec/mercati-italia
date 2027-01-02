@@ -6,11 +6,11 @@ Un dato publisher vecchio o mancante NON conferma chiusura o aperture.
 
 | Fonte | Controllo | Righe originali normalizzate | Indirizzi | Orari | Coordinate | Data dataset |
 |---|---|---:|---:|---:|---:|---|
-| lombardia | superato | 1368 | 1367 | 905 | 1137 | 2026-11-17 |
-| milano | superato | 85 | 0 | 85 | 85 | 2024-05-27 |
+| lombardia | superato | 1367 | 1366 | 912 | 1367 | 2026-12-29 |
+| milano | publisher_unavailable_or_mapping_contract_changed | — | — | — | — | — |
 | bologna | superato | 48 | 47 | 48 | 48 | 2025-04-02 |
-| firenze | superato | 4 | 4 | 4 | 4 | 2023-03-03 |
-| corciano | publisher_unavailable_or_mapping_contract_changed | — | — | — | — | — |
+| firenze | publisher_unavailable_or_mapping_contract_changed | — | — | — | — | — |
+| corciano | superato | 4 | 4 | 4 | 4 | 2026-01-07 |
 
 I numeri della data sono quelli del **dataset**, non
 una conferma dell'apertura del singolo mercato.
