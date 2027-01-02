@@ -1,18 +1,13 @@
-# Qualità dei dati — 2026-12-30
+# Qualità dei dati — 2027-01-02
 
-Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo precedente (2026-12-29).
+Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo precedente (2026-12-30).
 
 ## Semaforo
 
 🔴 **Da guardare:**
 
-- Il job **data-expansion-audit** non è andato a buon fine (ultimo tentativo 2026-12-30T03:50+00:00).
-- Il job **event-leads-daily** non è andato a buon fine (ultimo tentativo 2026-12-30T03:55+00:00).
-- Il job **happings-weekly-fields** non è andato a buon fine (ultimo tentativo 2026-12-30T03:42+00:00).
-- Il job **market-autopilot** non è andato a buon fine (ultimo tentativo 2026-12-30T03:45+00:00).
-- Il job **official-source-output-qa** non è andato a buon fine (ultimo tentativo 2026-12-30T04:04+00:00).
-- Il job **publisher-quality-daily** non è andato a buon fine (ultimo tentativo 2026-12-30T04:01+00:00).
-- Il job **regional-field-reconciliation** non è andato a buon fine (ultimo tentativo 2026-12-30T03:58+00:00).
+- Il job **happings-weekly-fields** non è andato a buon fine (ultimo tentativo 2027-01-02T10:14+00:00).
+- Il job **market-autopilot** non è andato a buon fine (ultimo tentativo 2027-01-02T12:31+00:00).
 - La fonte **happings.com** non viene riletta dal 2026-11-21.
 - La fonte **eventiesagre.it** non viene riletta dal 2026-11-21.
 - La fonte **Regione Lombardia – MERCap (CC0 1.0 dichiarata)** non viene riletta dal 2026-11-21.
@@ -24,14 +19,14 @@ Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo
 
 | Job automatico | Esito | Quando |
 |---|---|---|
-| data-expansion-audit | ❌ | 2026-12-30T03:50+00:00 |
-| event-leads-daily | ❌ | 2026-12-30T03:55+00:00 |
-| happings-weekly-fields | ❌ | 2026-12-30T03:42+00:00 |
+| data-expansion-audit | ✅ | 2027-01-02T14:57+00:00 |
+| event-leads-daily | ✅ | 2027-01-02T15:02+00:00 |
+| happings-weekly-fields | ❌ | 2027-01-02T10:14+00:00 |
 | istat-reference-check | ✅ | 2026-12-30T03:46+00:00 |
-| market-autopilot | ❌ | 2026-12-30T03:45+00:00 |
-| official-source-output-qa | ❌ | 2026-12-30T04:04+00:00 |
-| publisher-quality-daily | ❌ | 2026-12-30T04:01+00:00 |
-| regional-field-reconciliation | ❌ | 2026-12-30T03:58+00:00 |
+| market-autopilot | ❌ | 2027-01-02T12:31+00:00 |
+| official-source-output-qa | ✅ | 2027-01-02T16:48+00:00 |
+| publisher-quality-daily | ✅ | 2027-01-02T16:17+00:00 |
+| regional-field-reconciliation | ✅ | 2027-01-02T15:11+00:00 |
 
 ## Cosa vede chi usa l'app
 
@@ -43,7 +38,7 @@ Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo
 | Solo mattina/pomeriggio | 62.2% (+0.0) |
 | Via precisa | 67.5% (+0.0) |
 | Solo «centro» | 27.3% (+0.0) |
-| Date nei prossimi 30 giorni | 79.8% (+0.0) |
+| Date nei prossimi 30 giorni | 80.2% (+0.4) |
 | Posizione sulla mappa | 92.2% (+0.0) |
 
 ## Per fonte
@@ -53,10 +48,10 @@ Pagina aggiornata in automatico. Tra parentesi: variazione rispetto al controllo
 | Fonte | Mercati | Orari esatti | Via precisa | Date 30 gg | Riletti 30 gg | Ultima lettura |
 |---|---:|---:|---:|---:|---:|---|
 | happings.com | 6,082 | 13.1% | 57.3% | 95.8% | 0.0% | 2026-11-21 |
-| eventiesagre.it | 1,026 | 23.4% | 77.6% | 54.8% | 0.0% | 2026-11-21 |
+| eventiesagre.it | 1,026 | 23.4% | 77.6% | 56.8% | 0.0% | 2026-11-21 |
 | Regione Lombardia – MERCap (CC0 1.0 dichiarata) | 830 | 67.8% | 99.6% | 63.3% | 0.0% | 2026-11-21 |
-| vintagery.it | 432 | 51.6% | 80.1% | 8.1% | 0.0% | 2026-11-19 |
-| cosedicasa.com | 389 | 66.6% | 92.3% | 28.3% | 0.0% | 2026-11-21 |
+| vintagery.it | 432 | 51.6% | 80.1% | 8.6% | 0.0% | 2026-11-19 |
+| cosedicasa.com | 389 | 66.6% | 92.3% | 31.4% | 0.0% | 2026-11-21 |
 | Regione del Veneto – Calendario regionale dei mercati — dati ufficiali; apertura non confermata | 94 | 92.6% | 100.0% | 100.0% | 0.0% | 2026-11-21 |
 | Comune di Milano - Open Data (CC BY 4.0) | 85 | 100.0% | 88.2% | 90.6% | 0.0% | 2026-11-21 |
 | dati.comune.roma.it | 68 | 100.0% | 100.0% | 0.0% | 0.0% | 2026-11-21 |
