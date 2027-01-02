@@ -7,7 +7,7 @@ Una pagina raggiungibile NON conferma apertura, indirizzo o date.
 | Template | Stato | Marcatori mancanti | Richieste |
 |---|---|---|---:|
 | happings-weekly-area | schema_unchanged_or_sufficient |  | 2 |
-| happings-event-detail | schema_unchanged_or_sufficient |  | 1 |
+| happings-event-detail | schema_changed_review_required | detail_calendar_heading | 1 |
 | cosedicasa-monthly | schema_unchanged_or_sufficient |  | 2 |
 
 Nessun testo originale, evento, contatto o data viene registrato.
